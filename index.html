@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<title>Happy 5th Valentine 💖</title>
+
+<style>
+body {
+    background: linear-gradient(135deg, #ffd1e8, #fff0f7);
+    font-family: 'Comic Sans MS', cursive, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    overflow: hidden;
+}
+
+.container {
+    text-align: center;
+    position: relative;
+}
+
+.gif {
+    width: 180px;
+    margin-bottom: 20px;
+}
+
+.card {
+    width: 260px;
+    height: 180px;
+    background: #ff8fc7;
+    border-radius: 20px;
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: white;
+    font-size: 22px;
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.2);
+    transition: transform 0.4s;
+    position: relative;
+    overflow: hidden; /* allows sticky notes to stay inside */
+}
+
+.card:hover {
+    transform: scale(1.05);
+}
+
+.content {
+    display: none;
+    background: white;
+    padding: 25px;
+    border-radius: 20px;
+    width: 320px;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.25);
+    position: relative;
+}
+
+.buttons {
+    margin-top: 20px;
+}
+
+button {
+    padding: 10px 22px;
+    font-size: 18px;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    margin: 6px;
+}
+
+#yesBtn {
+    background-color: #ff4f9a;
+    color: white;
+    transition: transform 0.3s;
+}
+
+#noBtn {
+    background-color: #dcdcdc;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    pointer-events: none;
+}
+
+/* Thought bubbles as sticky notes inside card */
+.thought {
+    position: absolute;
+    background: #fff0f5;
+    color: #ff4f9a;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.2);
+    pointer-events: none;
+    white-space: nowrap;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <img id="mainGif" class="gif" src="https://media.giphy.com/media/3oriO0OEd9QIDdllqo/giphy.gif" alt="cute gif">
+
+    <div class="card" id="card">
+        Open Me 💌
+    </div>
+
+    <div class="content" id="content">
+        <h3>Hey love 💕</h3>
+
+        <p>
+            I hope I'm not late, I'm sorry I've been busy lately. Can you give me an exception? 🙏 
+        </p>
+
+        <p>
+            And somehow, after all this time, you’re still here with me. Thank you for choosing me every time. I’ll take this opportunity to ask you… would you be my Valentine? 💓
+        </p>
+
+        <h4>Will you be my Valentine? 💖</h4>
+
+        <div class="buttons">
+            <button id="yesBtn">Yes 💘</button>
+            <button id="noBtn">No 😅</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- Background Music -->
+<audio id="bgMusic" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/10/18/audio_7db7b91b6d.mp3" type="audio/mpeg">
+</audio>
+
+<canvas id="confetti"></canvas>
+
+<script>
+const card = document.getElementById("card");
+const content = document.getElementById("content");
+const yesBtn = document.getElementById("yesBtn");
+const noBtn = document.getElementById("noBtn");
+const bgMusic = document.getElementById("bgMusic");
+const mainGif = document.getElementById("mainGif");
+const container = document.querySelector(".container");
+
+let scale = 1;
+
+const thoughtMessages = [
+    "Are you sure? 😭",
+    "Come on… please? 🥺",
+    "pretty pretty pleaseee 💕",
+    "no again?? 😅",
+    "Say yes? 😌",
+    "please prettyyy 💓",
+    "againnnnn?? 😭"
+];
+
+card.addEventListener("click", () => {
+    card.style.display = "none";
+    content.style.display = "block";
+    bgMusic.play();
+});
+
+noBtn.addEventListener("click", () => {
+    // Grow YES button
+    scale += 0.2;
+    yesBtn.style.transform = `scale(${scale})`;
+
+    // Create a new thought bubble
+    const bubble = document.createElement("div");
+    bubble.className = "thought";
+    const msg = thoughtMessages[Math.floor(Math.random() * thoughtMessages.length)];
+    bubble.innerText = msg;
+
+    // Random position inside the card (sticky note style)
+    const cardRect = content.getBoundingClientRect();
+    const containerRect = container.getBoundingClientRect();
+
+    const offsetX = Math.random() * (cardRect.width - 60); // stay inside width
+    const offsetY = Math.random() * (cardRect.height - 30); // stay inside height
+
+    bubble.style.left = offsetX + "px";
+    bubble.style.top = offsetY + "px";
+
+    content.appendChild(bubble);
+});
+
+yesBtn.addEventListener("click", () => {
+    startConfetti();
+    mainGif.src = "https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif"; // jumping cat
+    content.innerHTML = `
+        <h2>YAY!! 💖🎉</h2>
+        <p>5th Valentine already? Guess that means you’re stuck with me 😌 And honestly… I wouldn’t want it any other way 💖</p>
+        <p>I can’t wait for all the Valentines still ahead of us!! after all, I would like to give you a flower personally 💕</p>
+    `;
+});
+
+// Confetti
+const canvas = document.getElementById("confetti");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let confettiPieces = [];
+
+function startConfetti() {
+    for (let i = 0; i < 300; i++) {
+        confettiPieces.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height - canvas.height,
+            r: Math.random() * 6 + 4,
+            d: Math.random() * 10 + 5,
+            color: `hsl(${Math.random() * 360}, 100%, 70%)`
+        });
+    }
+    animateConfetti();
+}
+
+function animateConfetti() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    confettiPieces.forEach(p => {
+        ctx.beginPath();
+        ctx.fillStyle = p.color;
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        p.y += p.d;
+    });
+    requestAnimationFrame(animateConfetti);
+}
+</script>
+
+</body>
+</html>
